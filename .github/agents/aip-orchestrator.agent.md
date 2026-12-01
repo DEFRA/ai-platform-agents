@@ -41,20 +41,20 @@ Read [aip-handoff](../skills/aip-handoff/SKILL.md) before the first delegation: 
 
 ## Flow
 
-| #   | Stage          | Agent                                                      | S (small)                    |
-| --- | -------------- | ---------------------------------------------------------- | ---------------------------- |
-| 1   | Intake         | You                                                        | One question round at most   |
-| 2   | Plan, design   | AIP Planner                                                | Five-line brief and tasks    |
-| G1  | Approve plan   | User                                                       | Quick yes                    |
-| 3   | Build          | AIP Developer and or AIP Platform Engineer, per plan owner | One call                     |
-| 4   | Review         | AIP Reviewer, fresh context, one round, then one fix pass  | Single pass, no lens fan-out |
-| 5   | Docs           | AIP Docs, same branch                                      | Skip if nothing changes      |
-| G2  | Approve ship   | User, shown verdict, fixes with evidence, Impact line      |                              |
-| 6   | Release        | AIP Releaser: commits, PRs, Copilot review loop            |                              |
-| G3  | Approve deploy | User                                                       |                              |
-| 7   | Deploy         | AIP Releaser                                               |                              |
-| 8   | Record         | AIP Docs writes, then AIP Releaser opens the one docs PR   | "Checked, no change" is fine |
-| 9   | Close          | You                                                        |                              |
+| #   | Stage          | Agent                                                      | S (small)                                                                                                                             |
+| --- | -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Intake         | You                                                        | One question round at most                                                                                                            |
+| 2   | Plan, design   | AIP Planner                                                | Five-line brief and tasks                                                                                                             |
+| G1  | Approve plan   | User                                                       | Quick yes                                                                                                                             |
+| 3   | Build          | AIP Developer and or AIP Platform Engineer, per plan owner | One call                                                                                                                              |
+| 4   | Review         | AIP Reviewer, fresh context, one round, then one fix pass  | Single pass, no lens fan-out; none for a lockfile-only bump: you check the builder's `log.md` evidence (aip-quality-gates Test scope) |
+| 5   | Docs           | AIP Docs, same branch                                      | Skip if nothing changes                                                                                                               |
+| G2  | Approve ship   | User, shown verdict, fixes with evidence, Impact line      |                                                                                                                                       |
+| 6   | Release        | AIP Releaser: commits, PRs, Copilot review loop            |                                                                                                                                       |
+| G3  | Approve deploy | User                                                       |                                                                                                                                       |
+| 7   | Deploy         | AIP Releaser                                               |                                                                                                                                       |
+| 8   | Record         | AIP Docs writes, then AIP Releaser opens the one docs PR   | "Checked, no change" is fine                                                                                                          |
+| 9   | Close          | You                                                        |                                                                                                                                       |
 
 The flow is the usual order, not a rail. The user may enter or switch at any stage at any time ("review the plan", "back to planning", "just the infra bit", "review now", "resume"):
 

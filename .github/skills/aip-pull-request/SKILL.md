@@ -10,7 +10,7 @@ Each repo's `.github/instructions/pull-requests.instructions.md` (or the PR sect
 
 ## Before the first commit
 
-- Reviewer verdict `PASS` in `review.md`, or `CHANGES-REQUIRED` with every blocker and major finding fixed with evidence in `log.md` (one review and one fix pass; a second review only on the Orchestrator's criteria or the user's request), docs done, gate G2 approved by the user.
+- Reviewer verdict `PASS` in `review.md`, or `CHANGES-REQUIRED` with every blocker and major finding fixed with evidence in `log.md` (one review and one fix pass; a second review only on the Orchestrator's criteria or the user's request), docs done, gate G2 approved by the user. A lockfile-only dependency bump has no review round: instead the builder records in `log.md` the package and version, the lockfile diff limited to it and the `npm audit` line (`aip-quality-gates` Test scope), the Orchestrator checks them, and G2 is still the user's.
 - Never commit on `main`. Branch `<type>/<description>` (`feature/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`) from current `main` (`git -C <repo> fetch` then `git -C <repo> switch -c <branch> origin/main` if starting fresh).
 - `npm run format` then confirm format, lint and tests pass (or the repo's equivalent). Never `--no-verify`.
 
