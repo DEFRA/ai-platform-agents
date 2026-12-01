@@ -44,7 +44,7 @@ Do not launch overlapping gate runs in the same worktree. If a gate appears stal
 The 7-day package-age rule is the usual cause. Each repo's `.npmrc` sets `min-release-age=7` (Defra Node standard, `aip-defra-standards`), so npm refuses any version published in the last 7 days (`ETARGET`), and Dependabot waits the same. A fix inside that window is a **deferred bump**:
 
 1. Find when it becomes eligible: `npm view <package> time --json`, then add 7 days to the version's publish time (PowerShell: `(npm view fast-uri time --json | ConvertFrom-Json).'3.1.9'`).
-2. Do not bypass the rule, wait for it, or loop on it. Record `Deferred bump: <package>@<version> eligible <UTC time>; then npm update <package>, npm ci, tests, commit the lockfile` under Waiting in `state.md` and in the PR body.
+2. Do not bypass the rule, wait for it, or loop on it. Record `Deferred bump: <package>@<version> eligible <UTC time>; then npm update <package>, the lockfile-only checks (aip-quality-gates Test scope), commit the lockfile` under Waiting in `state.md` and in the PR body.
 3. A moderate or high `npm audit` finding fixed only by a version inside the window is a WARN, not a blocker and not a reason for another review round. A critical one in production dependencies goes to the user: wait, or an exception they approve.
 
 ## 5. Messages that arrive mid-run

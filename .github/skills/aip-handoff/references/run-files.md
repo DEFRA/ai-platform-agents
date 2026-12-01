@@ -22,9 +22,9 @@ Updated: {yyyy-mm-dd hh:mm} by {agent} | Stage: {plan | build | review | docs | 
 
 ## Waiting
 
-| What                  | Until (UTC)   | Then (exact command)                                     |
-| --------------------- | ------------- | -------------------------------------------------------- |
-| Deferred bump {pkg@v} | {eligible at} | `npm update {pkg}`, `npm ci`, tests, commit the lockfile |
+| What                  | Until (UTC)   | Then (exact command)                                                                             |
+| --------------------- | ------------- | ------------------------------------------------------------------------------------------------ |
+| Deferred bump {pkg@v} | {eligible at} | `npm update {pkg}`, the lockfile-only checks (aip-quality-gates Test scope), commit the lockfile |
 
 ## Inbox (requests parked mid-run, verbatim)
 
