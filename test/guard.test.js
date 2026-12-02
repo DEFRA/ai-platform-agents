@@ -1,11 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
   collectStrings,
   decide,
+  guardHookCommand,
   readEvent,
   toOutput
 } from '../scripts/aip-guard.mjs'
@@ -386,6 +390,34 @@ test('output carries both harness shapes', () => {
   assert.equal(out.permissionDecision, 'deny')
   assert.equal(out.hookSpecificOutput.permissionDecision, 'deny')
   assert.equal(out.hookSpecificOutput.hookEventName, 'PreToolUse')
+})
+
+test('the hook command finds the guard from any working directory and denies when it cannot', () => {
+  const repo = fileURLToPath(new URL('..', import.meta.url))
+  const run = (cwd, role) =>
+    spawnSync(guardHookCommand(role), {
+      cwd,
+      shell: true,
+      input: JSON.stringify(edit('/r/ai-platform-backend-api/src/a.js')),
+      encoding: 'utf8'
+    })
+
+  // The repository root, the folder above it (a multi-root workspace) and the agents folder.
+  for (const cwd of [
+    repo,
+    dirname(repo.replace(/[\\/]$/, '')),
+    join(repo, '.github', 'agents')
+  ]) {
+    const denied = run(cwd, 'reviewer')
+    assert.equal(denied.status, 2, `${cwd}: ${denied.stderr}`)
+    assert.match(denied.stderr, /may not edit/)
+    assert.equal(run(cwd).status, 0, cwd)
+  }
+
+  const missing = run(mkdtempSync(join(tmpdir(), 'aip-noguard-')))
+  assert.equal(missing.status, 2)
+  assert.match(missing.stderr, /not found above/)
+  assert.equal(JSON.parse(missing.stdout).permissionDecision, 'deny')
 })
 
 test('CLI exits 2 with a reason on deny, 0 otherwise, and tolerates bad input', () => {

@@ -493,6 +493,31 @@ export function toOutput(result) {
   }
 }
 
+// Hooks start in different folders by harness (workspace root, repository root, agent folder), so the
+// launcher walks up from its working directory to find this script. It runs in bash, sh, cmd and
+// PowerShell and sits in YAML, so the code has no quotes, $, backticks, %, ! or \: `/text/.source` is
+// the string 'text'. Not found is a deny, never a pass.
+const str = (text) => `/${text}/.source`
+const LAUNCHER = [
+  `const p=require(${str('path')}),f=require(${str('fs')});let d=process.cwd(),s;`,
+  `for(;;){const c=p.join(d,${str('ai-platform-agents')},${str('scripts')},${str('aip-guard.mjs')});`,
+  'if(f.existsSync(c)){s=c;break}if(p.dirname(d)===d)break;d=p.dirname(d)}',
+  `if(s===undefined){const m=${str('AIP guard: aip-guard.mjs not found above ')}+process.cwd();`,
+  `process.stdout.write(JSON.stringify({permissionDecision:${str('deny')},permissionDecisionReason:m}));`,
+  'console.error(m);process.exit(2)}',
+  `const r=require(${str('child_process')}).spawnSync(process.execPath,[s].concat(process.argv.slice(1)),{stdio:${str('inherit')}});`,
+  'process.exit(r.status===null?1:r.status)'
+].join('')
+
+/**
+ * The hook command every agent and hook file uses to run this guard, from any working directory.
+ * @param {string} [role] AIP agent role; omit for the role-less repository-wide guard.
+ * @returns {string}
+ */
+export function guardHookCommand(role) {
+  return `node -e "${LAUNCHER}" --${role ? ` --role ${role}` : ''}`
+}
+
 function main() {
   const roleIndex = process.argv.indexOf('--role')
   const role = roleIndex > -1 ? process.argv[roleIndex + 1] : undefined

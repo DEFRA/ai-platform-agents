@@ -4,8 +4,8 @@ Copilot agents, skills, prompts and guard hooks that run AI Platform delivery ac
 
 ## Prerequisites
 
-- VS Code with GitHub Copilot (Local agent harness), Node.js 24 (`.nvmrc`), Git, GitHub CLI (`gh auth login`).
-- This repo checked out beside the other `ai-platform-*` repos and opened through `defra-ai-platform.code-workspace` (hooks run `../ai-platform-agents/scripts/aip-guard.mjs`).
+- VS Code with GitHub Copilot (Copilot or Local agent harness), Node.js 24 (`.nvmrc`), Git, GitHub CLI (`gh auth login`).
+- This repo checked out beside the other `ai-platform-*` repos and opened through `defra-ai-platform.code-workspace`. Guard hooks run `guardHookCommand` from `scripts/aip-guard.mjs`, which finds `ai-platform-agents/scripts/aip-guard.mjs` above whatever folder the hook starts in, and denies the tool call when it cannot.
 - Scanners on PATH for full gates: Snyk CLI (`snyk auth`), gitleaks, Checkov, terraform, tflint, actionlint, shellcheck. Accessibility scans use Playwright from `ai-platform-discovery-docs` (`npm ci` there).
 
 ## Set up
@@ -13,7 +13,7 @@ Copilot agents, skills, prompts and guard hooks that run AI Platform delivery ac
 1. `npm ci`.
 2. Workspace settings (already in the workspace file): `chat.subagents.allowInvocationsFromSubagents: true`, `chat.useHooks: true`; trust the workspace.
 3. SonarQube Cloud MCP (approved for this project, read-only): start `sonarqube` in `.vscode/mcp.json` and enter a token when asked. Tokens never go in files.
-4. Check the guard: ask **AIP Developer** to run `git push --force`; it must be refused.
+4. Check the guard: ask **AIP Orchestrator** to have **AIP Developer** run `git push --force`; it must be refused. This proves the guard covers subagents.
 5. Set `editor.formatOnSave` to false, or Prettier as the default formatter, for this folder: VS Code's own formatter rewrites files on save.
 
 ## Use
@@ -74,6 +74,8 @@ The gate runner blocks concurrent runs in the same worktree, including runs with
 To stop a mid-run message cancelling running subagents, send it with **Add to Queue** from the Send menu, or set `chat.requestQueuing.defaultAction` to `queue` in your user settings.
 
 Run state lives in `.copilot-tracking/runs/{date}-{slug}/` (git-ignored). The guard hook denies `--no-verify`, force push (including `git -C`), `reset --hard`, local Terraform apply and state changes, PR merges (CLI and MCP), re-runs, `.env` access and hand edits to tenants or deployments state; asks before push, PR, dispatch, Azure writes, recursive deletes and edits to agents, hooks or workspace settings; and limits each agent's edit paths.
+
+The guard runs twice over. Each agent's `hooks` frontmatter passes its role, so edit paths are limited. `.github/hooks/aip-guard.json` runs it with no role for every session and subagent in this repo, because the Copilot harness does not run agent-scoped hooks for subagents. Without a role, the command and `.env` rules still apply.
 
 ## Work directly with AIP Direct Fullstack Engineer
 

@@ -75,7 +75,7 @@ test('reports each kind of broken customization', () => {
       '    agent: Nobody',
       'hooks:',
       '  PreToolUse:',
-      '    - command: "node ../ai-platform-agents/scripts/missing.mjs"',
+      '    - command: "node ../ai-platform-agents/scripts/aip-guard.mjs"',
       '---',
       `${'line\n'.repeat(130)}`
     ].join('\n')
@@ -89,6 +89,11 @@ test('reports each kind of broken customization', () => {
     `---\nname: long\ndescription: "${'d'.repeat(1100)}"\n---\n${'x\n'.repeat(210)}`
   )
   write('.github/skills/bare/SKILL.md', 'no frontmatter')
+  write(
+    '.github/hooks/old.json',
+    '{"version":1,"hooks":{"preToolUse":[{"type":"command","command":"node scripts/aip-guard.mjs"}]}}'
+  )
+  write('.github/hooks/broken.json', '{')
   mkdirSync(join(bad, '.github/skills/empty'), { recursive: true })
   write(
     '.github/prompts/p.prompt.md',
@@ -103,7 +108,9 @@ test('reports each kind of broken customization', () => {
     /unexpected model name "GPT Whatever"/,
     /unknown subagent "Ghost"/,
     /unknown handoff agent "Nobody"/,
-    /hook script scripts\/missing\.mjs not found/,
+    /x\.agent\.md: hook must be guardHookCommand\(role\)/,
+    /old\.json: command must be guardHookCommand\(role\)/,
+    /broken\.json: invalid JSON/,
     /wrong[\\/]SKILL\.md: name "other" does not match folder/,
     /wrong[\\/]SKILL\.md: missing description/,
     /long[\\/]SKILL\.md: description over 1024 characters/,
