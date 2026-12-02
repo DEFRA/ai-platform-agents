@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -418,6 +418,24 @@ test('the hook command finds the guard from any working directory and denies whe
   assert.equal(missing.status, 2)
   assert.match(missing.stderr, /not found above/)
   assert.equal(JSON.parse(missing.stdout).permissionDecision, 'deny')
+})
+
+test('the hook command blocks when the guard crashes or is killed', () => {
+  for (const body of ['process.exit(1)', 'process.kill(process.pid)']) {
+    const cwd = mkdtempSync(join(tmpdir(), 'aip-badguard-'))
+    mkdirSync(join(cwd, 'ai-platform-agents', 'scripts'), { recursive: true })
+    writeFileSync(
+      join(cwd, 'ai-platform-agents', 'scripts', 'aip-guard.mjs'),
+      body
+    )
+    const result = spawnSync(guardHookCommand(), {
+      cwd,
+      shell: true,
+      input: '{}',
+      encoding: 'utf8'
+    })
+    assert.equal(result.status, 2, body)
+  }
 })
 
 test('CLI exits 2 with a reason on deny, 0 otherwise, and tolerates bad input', () => {

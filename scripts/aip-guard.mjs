@@ -496,7 +496,8 @@ export function toOutput(result) {
 // Hooks start in different folders by harness (workspace root, repository root, agent folder), so the
 // launcher walks up from its working directory to find this script. It runs in bash, sh, cmd and
 // PowerShell and sits in YAML, so the code has no quotes, $, backticks, %, ! or \: `/text/.source` is
-// the string 'text'. Not found is a deny, never a pass.
+// the string 'text'. Not found is a deny, never a pass. A non-zero or missing guard status (crash,
+// kill, signal) also maps to 2, because only exit 2 blocks in the Local harness.
 const str = (text) => `/${text}/.source`
 const LAUNCHER = [
   `const p=require(${str('path')}),f=require(${str('fs')});let d=process.cwd(),s;`,
@@ -506,7 +507,7 @@ const LAUNCHER = [
   `process.stdout.write(JSON.stringify({permissionDecision:${str('deny')},permissionDecisionReason:m}));`,
   'console.error(m);process.exit(2)}',
   `const r=require(${str('child_process')}).spawnSync(process.execPath,[s].concat(process.argv.slice(1)),{stdio:${str('inherit')}});`,
-  'process.exit(r.status===null?1:r.status)'
+  'process.exit(r.status===0?0:2)'
 ].join('')
 
 /**

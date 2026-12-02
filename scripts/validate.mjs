@@ -62,11 +62,26 @@ function unquote(value) {
 const GUARD_HOOK_ERROR =
   'must be guardHookCommand(role) from scripts/aip-guard.mjs'
 
-// A guard hook must use the shared launcher, which finds the guard from any working directory.
+// Every hook in this repo must be the shared launcher, which finds the guard from any working directory.
 function usesGuardLauncher(command) {
-  if (!/aip-guard/.test(command)) return true
+  if (typeof command !== 'string') return false
   const role = / --role ([a-z]+)$/.exec(command)?.[1]
   return command === guardHookCommand(role)
+}
+
+// Reads one YAML scalar: double or single quoted (a trailing comment is allowed) or plain (comment stripped).
+// Returns undefined when it cannot be parsed, so the caller reports it rather than throwing.
+function yamlScalar(raw) {
+  const quoted = /^(["'])((?:\\.|(?!\1).)*)\1\s*(?:#.*)?$/.exec(raw)
+  if (quoted?.[1] === "'") return quoted[2].replaceAll("''", "'")
+  if (quoted) {
+    try {
+      return JSON.parse(`"${quoted[2]}"`)
+    } catch {
+      return undefined
+    }
+  }
+  return /^["']/.test(raw) ? undefined : raw.replace(/\s+#.*$/, '').trim()
 }
 
 function listFiles(dir, suffix) {
@@ -147,8 +162,7 @@ export function validateRepo(root) {
     for (const [, raw] of hooks.matchAll(
       /^\s*(?:-\s+)?command:\s*(.+?)\s*$/gm
     )) {
-      const command = raw.startsWith('"') ? JSON.parse(raw) : unquote(raw)
-      if (!usesGuardLauncher(command))
+      if (!usesGuardLauncher(yamlScalar(raw)))
         errors.push(`${rel}: hook ${GUARD_HOOK_ERROR}`)
     }
   }

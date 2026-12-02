@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { guardHookCommand } from '../scripts/aip-guard.mjs'
 import { parseFrontmatter, validateRepo } from '../scripts/validate.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -124,6 +125,30 @@ test('reports each kind of broken customization', () => {
   ]) {
     assert.match(errors, expected)
   }
+})
+
+test('hook commands: only the shared launcher passes, and odd YAML never throws', () => {
+  const root2 = mkdtempSync(join(tmpdir(), 'aip-hooks-'))
+  const agent = (name, command) => {
+    mkdirSync(join(root2, '.github/agents'), { recursive: true })
+    writeFileSync(
+      join(root2, `.github/agents/${name}.agent.md`),
+      `---\nname: ${name}\ndescription: d\nhooks:\n  PreToolUse:\n    - type: command\n      command: ${command}\n---\nbody\n`
+    )
+  }
+  const launcher = guardHookCommand('developer')
+  agent('missing', '"node ../ai-platform-agents/scripts/missing.mjs"')
+  agent('commented', `'${launcher}' # why`)
+  agent('plain', 'node --version # diagnostic')
+  agent('badquote', '"node \\q"')
+
+  const errors = validateRepo(root2)
+  const hookErrors = (name) =>
+    errors.filter((e) => e.includes(`${name}.agent.md: hook must be`))
+  assert.equal(hookErrors('missing').length, 1)
+  assert.equal(hookErrors('commented').length, 0)
+  assert.equal(hookErrors('plain').length, 1)
+  assert.equal(hookErrors('badquote').length, 1)
 })
 
 test('the CLI reports this repo as valid', () => {
