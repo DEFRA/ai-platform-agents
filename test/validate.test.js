@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { guardHookCommand } from '../scripts/aip-guard.mjs'
 import { parseFrontmatter, validateRepo } from '../scripts/validate.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -75,7 +76,7 @@ test('reports each kind of broken customization', () => {
       '    agent: Nobody',
       'hooks:',
       '  PreToolUse:',
-      '    - command: "node ../ai-platform-agents/scripts/missing.mjs"',
+      '    - command: "node ../ai-platform-agents/scripts/aip-guard.mjs"',
       '---',
       `${'line\n'.repeat(130)}`
     ].join('\n')
@@ -89,6 +90,11 @@ test('reports each kind of broken customization', () => {
     `---\nname: long\ndescription: "${'d'.repeat(1100)}"\n---\n${'x\n'.repeat(210)}`
   )
   write('.github/skills/bare/SKILL.md', 'no frontmatter')
+  write(
+    '.github/hooks/old.json',
+    '{"version":1,"hooks":{"preToolUse":[{"type":"command","command":"node scripts/aip-guard.mjs"}]}}'
+  )
+  write('.github/hooks/broken.json', '{')
   mkdirSync(join(bad, '.github/skills/empty'), { recursive: true })
   write(
     '.github/prompts/p.prompt.md',
@@ -103,7 +109,9 @@ test('reports each kind of broken customization', () => {
     /unexpected model name "GPT Whatever"/,
     /unknown subagent "Ghost"/,
     /unknown handoff agent "Nobody"/,
-    /hook script scripts\/missing\.mjs not found/,
+    /x\.agent\.md: hook must be guardHookCommand\(role\)/,
+    /old\.json: command must be guardHookCommand\(role\)/,
+    /broken\.json: invalid JSON/,
     /wrong[\\/]SKILL\.md: name "other" does not match folder/,
     /wrong[\\/]SKILL\.md: missing description/,
     /long[\\/]SKILL\.md: description over 1024 characters/,
@@ -117,6 +125,30 @@ test('reports each kind of broken customization', () => {
   ]) {
     assert.match(errors, expected)
   }
+})
+
+test('hook commands: only the shared launcher passes, and odd YAML never throws', () => {
+  const root2 = mkdtempSync(join(tmpdir(), 'aip-hooks-'))
+  const agent = (name, command) => {
+    mkdirSync(join(root2, '.github/agents'), { recursive: true })
+    writeFileSync(
+      join(root2, `.github/agents/${name}.agent.md`),
+      `---\nname: ${name}\ndescription: d\nhooks:\n  PreToolUse:\n    - type: command\n      command: ${command}\n---\nbody\n`
+    )
+  }
+  const launcher = guardHookCommand('developer')
+  agent('missing', '"node ../ai-platform-agents/scripts/missing.mjs"')
+  agent('commented', `'${launcher}' # why`)
+  agent('plain', 'node --version # diagnostic')
+  agent('badquote', '"node \\q"')
+
+  const errors = validateRepo(root2)
+  const hookErrors = (name) =>
+    errors.filter((e) => e.includes(`${name}.agent.md: hook must be`))
+  assert.equal(hookErrors('missing').length, 1)
+  assert.equal(hookErrors('commented').length, 0)
+  assert.equal(hookErrors('plain').length, 1)
+  assert.equal(hookErrors('badquote').length, 1)
 })
 
 test('the CLI reports this repo as valid', () => {

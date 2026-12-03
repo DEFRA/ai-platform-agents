@@ -8,7 +8,7 @@ disable-model-invocation: true
 hooks:
   PreToolUse:
     - type: command
-      command: 'node ../ai-platform-agents/scripts/aip-guard.mjs'
+      command: 'node -e "const p=require(/path/.source),f=require(/fs/.source);let d=process.cwd(),s;for(;;){const c=p.join(d,/ai-platform-agents/.source,/scripts/.source,/aip-guard.mjs/.source);if(f.existsSync(c)){s=c;break}if(p.dirname(d)===d)break;d=p.dirname(d)}if(s===undefined){const m=/AIP guard: aip-guard.mjs not found above /.source+process.cwd();process.stdout.write(JSON.stringify({permissionDecision:/deny/.source,permissionDecisionReason:m}));console.error(m);process.exit(2)}const r=require(/child_process/.source).spawnSync(process.execPath,[s].concat(process.argv.slice(1)),{stdio:/inherit/.source});process.exit(r.status===0?0:2)" --'
       timeout: 10
 ---
 

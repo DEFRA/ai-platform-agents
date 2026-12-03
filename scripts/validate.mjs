@@ -4,6 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { guardHookCommand } from './aip-guard.mjs'
+
 const BUILT_IN_AGENTS = new Set(['Explore', 'agent', 'Plan', 'Ask'])
 const MODEL = /^Claude (Opus|Sonnet|Haiku) [\d.]+ \(copilot\)$/
 const MAX_SKILL_LINES = 200
@@ -55,6 +57,31 @@ function parseScalar(raw) {
 
 function unquote(value) {
   return /^(['"]).*\1$/.test(value) ? value.slice(1, -1) : value
+}
+
+const GUARD_HOOK_ERROR =
+  'must be guardHookCommand(role) from scripts/aip-guard.mjs'
+
+// Every hook in this repo must be the shared launcher, which finds the guard from any working directory.
+function usesGuardLauncher(command) {
+  if (typeof command !== 'string') return false
+  const role = / --role ([a-z]+)$/.exec(command)?.[1]
+  return command === guardHookCommand(role)
+}
+
+// Reads one YAML scalar: double or single quoted (a trailing comment is allowed) or plain (comment stripped).
+// Returns undefined when it cannot be parsed, so the caller reports it rather than throwing.
+function yamlScalar(raw) {
+  const quoted = /^(["'])((?:\\.|(?!\1).)*)\1\s*(?:#.*)?$/.exec(raw)
+  if (quoted?.[1] === "'") return quoted[2].replaceAll("''", "'")
+  if (quoted) {
+    try {
+      return JSON.parse(`"${quoted[2]}"`)
+    } catch {
+      return undefined
+    }
+  }
+  return /^["']/.test(raw) ? undefined : raw.replace(/\s+#.*$/, '').trim()
 }
 
 function listFiles(dir, suffix) {
@@ -132,11 +159,29 @@ export function validateRepo(root) {
         errors.push(`${rel}: unknown handoff agent "${name}"`)
     }
     const hooks = typeof data.hooks === 'string' ? data.hooks : ''
-    for (const [, script] of hooks.matchAll(
-      /\.\.\/ai-platform-agents\/([^\s"']+)/g
+    for (const [, raw] of hooks.matchAll(
+      /^\s*(?:-\s+)?command:\s*(.+?)\s*$/gm
     )) {
-      if (!existsSync(join(root, script)))
-        errors.push(`${rel}: hook script ${script} not found`)
+      if (!usesGuardLauncher(yamlScalar(raw)))
+        errors.push(`${rel}: hook ${GUARD_HOOK_ERROR}`)
+    }
+  }
+
+  const hooksDir = join(github, 'hooks')
+  for (const file of listFiles(hooksDir, '.json')) {
+    const rel = relative(root, file)
+    let config
+    try {
+      config = JSON.parse(readFileSync(file, 'utf8'))
+    } catch {
+      errors.push(`${rel}: invalid JSON`)
+      continue
+    }
+    for (const entry of Object.values(config.hooks ?? {}).flat()) {
+      for (const field of ['command', 'bash', 'powershell', 'windows']) {
+        if (entry?.[field] !== undefined && !usesGuardLauncher(entry[field]))
+          errors.push(`${rel}: ${field} ${GUARD_HOOK_ERROR}`)
+      }
     }
   }
 
