@@ -25,6 +25,13 @@ const edit = (filePath) => ({
   tool_name: 'replace_string_in_file',
   tool_input: { filePath, oldString: 'a', newString: 'b' }
 })
+const noPr = () => null
+const prBy = (login, isBot, headRefName) => () => ({
+  login,
+  isBot,
+  headRefName
+})
+const dependabotPr = prBy('app/dependabot', true, 'dependabot/npm_and_yarn/x')
 
 test('reads Local and Copilot event shapes', () => {
   assert.deepEqual(readEvent({ tool_name: 'x', tool_input: { a: 1 } }), {
@@ -74,9 +81,43 @@ for (const command of [
   'Set-Content ai-platform-tenants\\environments\\infradev\\cool-team.json "{}"'
 ]) {
   test(`denies: ${command}`, () => {
-    assert.equal(decide(terminal(command)).decision, 'deny')
+    assert.equal(decide(terminal(command), undefined, noPr).decision, 'deny')
   })
 }
+
+test('allows merging a Dependabot pull request', () => {
+  for (const command of [
+    'gh pr merge 12 --squash',
+    'gh pr merge 12 --squash --delete-branch -R DEFRA/ai-platform-infra'
+  ]) {
+    assert.notEqual(
+      decide(terminal(command), undefined, dependabotPr).decision,
+      'deny',
+      command
+    )
+  }
+})
+
+test('still denies merges that are not a plain Dependabot merge', () => {
+  const cases = [
+    ['gh pr merge 12 --squash', prBy('raz1981', false, 'feat/x')],
+    ['gh pr merge 12 --squash', prBy('app/dependabot', true, 'feat/x')],
+    ['gh pr merge 12 --squash', prBy('dependabot', false, 'dependabot/x')],
+    ['gh pr merge 12 --squash', noPr],
+    ['gh pr merge 12 --admin', dependabotPr],
+    ['gh pr merge 12 --auto', dependabotPr],
+    ['gh pr merge 12 --squash; gh pr merge 13', dependabotPr],
+    ['gh pr merge $(echo 12)', dependabotPr],
+    ['gh pr merge', dependabotPr]
+  ]
+  for (const [command, lookup] of cases) {
+    assert.equal(
+      decide(terminal(command), undefined, lookup).decision,
+      'deny',
+      command
+    )
+  }
+})
 
 for (const command of [
   'git push origin feature/x',
@@ -440,7 +481,7 @@ test('the hook command blocks when the guard crashes or is killed', () => {
 
 test('CLI exits 2 with a reason on deny, 0 otherwise, and tolerates bad input', () => {
   const deny = spawnSync(process.execPath, [guard], {
-    input: JSON.stringify(terminal('gh pr merge 1')),
+    input: JSON.stringify(terminal('gh pr merge 1 --admin')),
     encoding: 'utf8'
   })
   assert.equal(deny.status, 2)
