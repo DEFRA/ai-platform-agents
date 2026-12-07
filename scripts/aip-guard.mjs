@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // PreToolUse guard for the AIP agents. Reads one hook event on stdin (Local or Copilot harness shape)
 // and denies, or asks the user to confirm, unsafe commands and out-of-role edits.
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,6 +10,56 @@ const TF = String.raw`\bterraform(?:\.exe)?\s+(?:-\S+\s+)*`
 // `git -C <path> push` and `git -c k=v push` must not slip past the push rules.
 const GIT = String.raw`\bgit(?:\.exe)?(?:\s+-[cC]\s+(?:"[^"]*"|'[^']*'|\S+))*\s+`
 const git = (rest, flags) => new RegExp(`${GIT}${rest}`, flags)
+
+const MERGE_CLI = /\bgh\s+pr\s+merge\b/
+// One `gh pr merge <number>` with only merge-method, branch-delete and repository options. `--admin`,
+// `--auto`, chaining and substitutions do not match, so they stay denied.
+const SIMPLE_MERGE =
+  /^\s*gh\s+pr\s+merge\s+(\d+)((?:\s+(?:--squash|--merge|--rebase|--delete-branch|-[dmrs]|(?:-R|--repo)[\s=]+[\w.-]+\/[\w.-]+))*)\s*$/
+const MERGE_REPO = /(?:-R|--repo)[\s=]+([\w.-]+\/[\w.-]+)/
+const DEPENDABOT_LOGIN = /^(app\/)?dependabot(\[bot\])?$/
+
+/**
+ * Looks up who opened a pull request and from which branch, with the GitHub CLI.
+ * @param {string} number Pull request number.
+ * @param {string | undefined} repo `owner/name`, or undefined for the working directory's repository.
+ * @param {string | undefined} cwd Working directory of the command.
+ * @returns {{ login: string, isBot: boolean, headRefName: string } | null} Null when GitHub cannot say.
+ */
+export function ghPrAuthor(number, repo, cwd) {
+  const args = ['pr', 'view', number, '--json', 'author,headRefName']
+  if (repo) args.push('-R', repo)
+  const run = spawnSync('gh', args, {
+    cwd,
+    encoding: 'utf8',
+    timeout: 6000
+  })
+  if (run.status !== 0) return null
+  try {
+    const pr = JSON.parse(run.stdout)
+    return {
+      login: String(pr.author?.login ?? ''),
+      isBot: pr.author?.is_bot === true,
+      headRefName: String(pr.headRefName ?? '')
+    }
+  } catch {
+    return null
+  }
+}
+
+// Merging is allowed only for a pull request Dependabot opened on its own branch. Anything unclear is a deny.
+function isDependabotMerge(command, cwd, lookupPrAuthor) {
+  const match = SIMPLE_MERGE.exec(command)
+  if (!match) return false
+  const repo = MERGE_REPO.exec(match[2])?.[1]
+  const pr = lookupPrAuthor(match[1], repo, cwd)
+  return Boolean(
+    pr &&
+    pr.isBot &&
+    DEPENDABOT_LOGIN.test(pr.login) &&
+    pr.headRefName.startsWith('dependabot/')
+  )
+}
 
 const DENY_COMMANDS = [
   [/--no-verify\b/, 'Never skip hooks with --no-verify.'],
@@ -30,7 +81,10 @@ const DENY_COMMANDS = [
     new RegExp(`${TF}state\\s+(rm|mv|push|replace-provider)\\b`),
     'Terraform state changes only through the pipelines.'
   ],
-  [/\bgh\s+pr\s+merge\b/, 'Never merge your own pull request.'],
+  [
+    MERGE_CLI,
+    'Never merge your own pull request; only Dependabot pull requests may be merged.'
+  ],
   [/\bmergePullRequest\b/, 'Never merge your own pull request.'],
   [
     /\bgh\s+run\s+rerun\b/,
@@ -413,10 +467,13 @@ function checkWrites(command, role, cwd, tool) {
   return null
 }
 
-function checkCommand(command, role, cwd, tool) {
+function checkCommand(command, role, cwd, tool, lookupPrAuthor) {
   const text = command.replace(/\\/g, '/')
   for (const [pattern, reason] of DENY_COMMANDS) {
-    if (pattern.test(text)) return { decision: 'deny', reason }
+    if (!pattern.test(text)) continue
+    if (pattern === MERGE_CLI && isDependabotMerge(text, cwd, lookupPrAuthor))
+      continue
+    return { decision: 'deny', reason }
   }
   if (STATE_PATH.test(text.toLowerCase()) && STATE_WRITE.test(text))
     return { decision: 'deny', reason: STATE_REASON }
@@ -448,9 +505,10 @@ function checkPath(raw, kind, role, cwd) {
  * Decides whether a tool call may run.
  * @param {object} event Parsed hook payload.
  * @param {string} [role] AIP agent role, used to restrict which paths it may edit.
+ * @param {typeof ghPrAuthor} [lookupPrAuthor] Finds a pull request's author; replaced in tests.
  * @returns {{ decision: 'deny' | 'ask' | null, reason?: string }}
  */
-export function decide(event, role) {
+export function decide(event, role, lookupPrAuthor = ghPrAuthor) {
   const { tool, input } = readEvent(event)
   for (const [pattern, reason] of DENY_TOOLS) {
     if (pattern.test(tool)) return { decision: 'deny', reason }
@@ -459,7 +517,9 @@ export function decide(event, role) {
   const cwd = typeof event?.cwd === 'string' ? event.cwd : undefined
   const { commands, paths } = collectStrings(input)
   const found = [
-    ...commands.map((command) => checkCommand(command, role, cwd, tool)),
+    ...commands.map((command) =>
+      checkCommand(command, role, cwd, tool, lookupPrAuthor)
+    ),
     ...paths.map((path) => checkPath(path, kind, role, cwd))
   ].filter(Boolean)
   const denied = found.find((result) => result.decision === 'deny')

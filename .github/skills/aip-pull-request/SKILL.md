@@ -97,7 +97,7 @@ After the push, request one review and run `pr-state.mjs --wait 10` once. A fix 
 - `gh pr checks <n> -R DEFRA/<repo>`; for a failure, `gh run view <run-id> -R DEFRA/<repo> --log-failed` and read only the failing step.
 - SonarCloud quality gate on the PR must pass (see `aip-code-review`); new GHAS code-scanning or dependency-review alerts are findings.
 - Then request a human reviewer (ask the user who). Copilot never replaces the required approval.
-- Never merge your own PR (the guard hook blocks `gh pr merge`).
+- Never merge your own PR. The guard hook blocks `gh pr merge` unless GitHub says the PR was opened by Dependabot from a `dependabot/` branch (a plain `gh pr merge <n> --squash`, no chaining).
 
 ## One purpose per PR
 
