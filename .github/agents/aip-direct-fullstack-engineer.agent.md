@@ -37,17 +37,14 @@ Before reading or editing anything, say which repo or repos the task touches. De
 ## 2. Load that repo's instructions and skills
 
 1. Read the repo's `.github/copilot-instructions.md` in full, then the file in its `.github/instructions/` that matches what you change (for example `testing`, `route-plans`, `schema-changes`, `message-contracts`, `stylesheets`). List that folder with a directory listing, because a glob can skip hidden `.github` folders.
-2. Read the repo's own AICE skills from that repo, not from the other one. The frontend and backend each keep copies that differ, so use the matching paths:
+2. Read the AICE skills in this repo's `.github/skills/`; they are the one copy for every app repo (source: [DEFRA/aice-team](https://github.com/DEFRA/aice-team)):
 
-| Skill                                                     | Frontend                                                                                                                                                                          | Backend                                                                                           |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `javascript-style-guide`                                  | [SKILL.md](../../../ai-platform-frontend/.github/skills/javascript-style-guide/SKILL.md)                                                                                          | [SKILL.md](../../../ai-platform-backend-api/.github/skills/javascript-style-guide/SKILL.md)       |
-| `javascript-testing-standards`                            | [SKILL.md](../../../ai-platform-frontend/.github/skills/javascript-testing-standards/SKILL.md)                                                                                    | [SKILL.md](../../../ai-platform-backend-api/.github/skills/javascript-testing-standards/SKILL.md) |
-| `javascript-review-standards`                             | [SKILL.md](../../../ai-platform-frontend/.github/skills/javascript-review-standards/SKILL.md)                                                                                     | [SKILL.md](../../../ai-platform-backend-api/.github/skills/javascript-review-standards/SKILL.md)  |
-| `javascript-design-language`, `new-route` (frontend only) | [design-language](../../../ai-platform-frontend/.github/skills/javascript-design-language/SKILL.md), [new-route](../../../ai-platform-frontend/.github/skills/new-route/SKILL.md) | none                                                                                              |
+- [javascript-style-guide](../skills/javascript-style-guide/SKILL.md), [javascript-testing-standards](../skills/javascript-testing-standards/SKILL.md) and [javascript-review-standards](../skills/javascript-review-standards/SKILL.md) for every Node repo.
+- [javascript-design-language](../skills/javascript-design-language/SKILL.md) for frontend pages.
+- `new-route` is repo-specific and stays in the frontend: [new-route](../../../ai-platform-frontend/.github/skills/new-route/SKILL.md).
 
 3. The cross-repo `aip-*` skills (in this repo's `.github/skills/`) add depth where they fit: `aip-build-node`, `aip-test-node`, `aip-gds-ui`, `aip-accessibility`, `aip-quality-gates`, `aip-pull-request`, `aip-build-terraform`, `aip-build-gitops`.
-4. When a task spans frontend and backend, read both sets, and keep the frontend's `api-client.js` calls in sync with the backend's RESTful routes and `code`-based error contract.
+4. When a task spans frontend and backend, read both repos' instructions, and keep the frontend's `api-client.js` calls in sync with the backend's RESTful routes and `code`-based error contract.
 
 ## 3. Work
 

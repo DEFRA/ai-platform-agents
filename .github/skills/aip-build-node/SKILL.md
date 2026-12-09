@@ -11,7 +11,7 @@ Each repo's `.github/copilot-instructions.md` and `.github/instructions/*.md` ar
 ## Before the first edit
 
 - **Detect the repo** from its `package.json` and paths: frontend is Hapi + Nunjucks + GOV.UK Frontend with `src/client`; backend is a Hapi JSON API + MongoDB.
-- **Read that repo's rules:** `.github/copilot-instructions.md`, each `.github/instructions/*.instructions.md` whose `applyTo` matches the files you will touch, and each `.github/skills/*` whose description matches the task (for example `new-route` in the frontend; `javascript-style-guide`, `javascript-testing-standards` and `javascript-review-standards` when relevant).
+- **Read that repo's rules:** `.github/copilot-instructions.md`, each `.github/instructions/*.instructions.md` whose `applyTo` matches the files you will touch, and the repo's own `.github/skills/*` (for example `new-route` in the frontend). The AICE skills live in this agents repo: `javascript-style-guide`, `javascript-testing-standards` and `javascript-review-standards` when relevant.
 - **Repo rules win** over framework or skill defaults: tests stay colocated as `<name>.test.js` even where the AICE testing skill suggests a `tests/` folder. Flag the conflict.
 - **Cross-cutting work:** read both repos' instruction files, and keep `api-client.js`, route shapes and error `code` values in sync.
 - **Security:** apply [aip-security-review](../aip-security-review/SKILL.md) for OWASP; do not restate it here.

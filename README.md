@@ -63,6 +63,8 @@ Skills (`.github/skills/aip-*`), grouped:
 - **Test and review:** `test-design`, `test-node`, `test-journey`, `quality-gates` (with `run-gates.mjs`), `code-review`, `security-review`, `validate`.
 - **Ship:** `pull-request` (with `pr-state.mjs`), `deploy-operate`, `docs`.
 
+AICE JavaScript skills (`javascript-style-guide`, `javascript-testing-standards`, `javascript-review-standards`, `javascript-design-language`) are copied unchanged from [DEFRA/aice-team](https://github.com/DEFRA/aice-team) into `.github/skills/` so every agent uses one copy. The three guides take their text from `style-guides/` upstream, with the sibling links rewritten as upstream does. They are excluded from Prettier so a refresh stays a clean diff. The app repos link here rather than keeping their own copies.
+
 Cost, time and control: `aip-run-control` ends every loop in a named state (a PR is `SETTLED`, not "probably done"), checks freshness by commit rather than clock, parks waits instead of polling (the 7-day package-age rule: `min-release-age=7` in `.npmrc` makes npm refuse versions published in the last 7 days), and keeps a one-screen `state.md` so a fresh chat can continue without being handed context. `run-gates.mjs` skips code suites for docs-only changes and reuses a green run of an identical tree (`--reuse`).
 
 Agents handle small lookups directly and delegate substantial independent research with a bounded scope. Handoffs point to the relevant tasks, decisions and evidence rather than copying whole files; agents still verify the sources they need. Reads and test output stay focused, and required reviews and gates are unchanged.
@@ -83,7 +85,7 @@ The guard runs twice over. Each agent's `hooks` frontmatter passes its role, so 
 
 - **Human-picked only.** AIP Orchestrator and the other AIP agents never use it (it is not in the Orchestrator allow-list and sets `disable-model-invocation: true`).
 - **One copy.** It lives here only. The frontend and backend repos no longer carry their own.
-- **Names the repo first.** It states which repo or repos the task touches, then reads that repo's `.github/copilot-instructions.md`, the matching file in its `.github/instructions/`, and that repo's own AICE skills. The frontend and backend keep different copies of `javascript-style-guide`, `javascript-testing-standards` and `javascript-review-standards`, so it reads the ones from the repo being edited.
+- **Names the repo first.** It states which repo or repos the task touches, then reads that repo's `.github/copilot-instructions.md`, the matching file in its `.github/instructions/`, and the AICE skills (`javascript-style-guide`, `javascript-testing-standards`, `javascript-review-standards`, `javascript-design-language`) from this repo's `.github/skills/`, the one copy for all app repos.
 - **Cross-repo work.** It reads both repos' files and keeps the frontend `api-client.js` calls in step with the backend routes and `code`-based errors.
 - **Asks first.** It asks before any push, pull request or deploy.
 
