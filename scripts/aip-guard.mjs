@@ -166,7 +166,7 @@ const ROLE_EDIT = {
   developer: {
     allow: [
       RUN,
-      /\/ai-platform-(frontend|backend-api|journey-tests|agents|gitops-worker)\//
+      /\/ai-platform-(frontend|backend-api|journey-tests|agents|worker)\//
     ],
     anyOtherPath: true
   },
