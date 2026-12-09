@@ -12,7 +12,7 @@ Each repo's `.github/copilot-instructions.md` and `.github/instructions/*.md` ar
 
 - **Detect the repo** from its `package.json` and paths: frontend is Hapi + Nunjucks + GOV.UK Frontend with `src/client`; backend is a Hapi JSON API + MongoDB.
 - **Read that repo's rules:** `.github/copilot-instructions.md`, each `.github/instructions/*.instructions.md` whose `applyTo` matches the files you will touch, and the repo's own `.github/skills/*` (for example `new-route` in the frontend). The AICE skills live in this agents repo: `javascript-style-guide`, `javascript-testing-standards` and `javascript-review-standards` when relevant.
-- **Repo rules win** over framework or skill defaults: tests stay colocated as `<name>.test.js` even where the AICE testing skill suggests a `tests/` folder. Flag the conflict.
+- **Repo rules win** over framework or skill defaults; where a repo rule and an AICE skill disagree, flag the conflict. The Node repos follow the AICE skills: tests under `tests/`, relative imports, one `export { ... }` at the bottom of each file, lines of 80 characters or fewer.
 - **Cross-cutting work:** read both repos' instruction files, and keep `api-client.js`, route shapes and error `code` values in sync.
 - **Security:** apply [aip-security-review](../aip-security-review/SKILL.md) for OWASP; do not restate it here.
 
@@ -34,7 +34,7 @@ Boundaries, contract versioning and reliability rules: `aip-architecture`. Cross
 ## Test-first loop
 
 1. Find the closest existing pattern (an Explore subagent, "quick").
-2. Write the failing test next to the file under test (`<name>.test.js`).
+2. Write the failing test under `tests/unit/` or `tests/integration/`, mirroring the path of the file under test (`<name>.test.js`).
 3. Implement the smallest change that passes; refactor; keep functions small and named.
 4. Run targeted tests, then the repo's quick gates.
 
@@ -45,7 +45,7 @@ Boundaries, contract versioning and reliability rules: `aip-architecture`. Cross
 | One test file | `$env:AWS_EMF_ENVIRONMENT='Local'; $env:TZ='UTC'; npx vitest run <path>`                     | `$env:TZ='UTC'; npx vitest run <path>`                                     |
 | Quick gates   | `node <aip-quality-gates>/scripts/run-gates.mjs --repo <repo> --quick`                       | same                                                                       |
 | Run locally   | Redis from the frontend compose file; `npm run dev:mock-oidc` then `npm run dev` (port 3000) | `docker compose --env-file <empty file> up -d mongodb`, then `npm run dev` |
-| Format        | `npm run format`                                                                             | `npm run format`                                                           |
+| Fix style     | `npm run lint:js:fix`                                                                        | `npm run lint:fix`                                                         |
 
 Use `npm --prefix <repo>` or `git -C <repo>`: the terminal may start in another workspace folder (`npm --prefix X exec vitest` needs `--root X`). A test that times out in a full run but passes alone is load, not a defect; say so.
 
@@ -53,5 +53,5 @@ Use `npm --prefix <repo>` or `git -C <repo>`: the terminal may start in another 
 
 - Every task AC has a passing test; a bug fix has a regression test that failed first.
 - Quick gates pass in each touched repo; no lint disables, skipped tests or lowered thresholds.
-- JSDoc on new exports; named exports only; function declarations; `#/*` imports across top-level `src/` folders (frontend).
+- JSDoc on new exports; named exports only, listed in one `export { ... }` at the bottom of the file; function declarations; relative imports (no `#/` aliases), external libraries first then internal modules, each alphabetical; lines of 80 characters or fewer.
 - No new dependency unless the plan approved it (exact-pinned, no lodash, moment, axios or frontend frameworks).

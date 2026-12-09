@@ -6,17 +6,21 @@ license: OGL-UK-3.0
 
 # Node tests (Vitest)
 
-Repo rules first: each repo's `.github/instructions/testing.instructions.md`. Tests sit beside the code as `<name>.test.js`; Vitest globals; what to test comes from `aip-test-design`.
+Repo rules first: each repo's `.github/instructions/testing.instructions.md`. All tests live under `tests/`, never beside the source: `tests/unit/` for a test that calls a module (mirrors `src/`), `tests/integration/` for a test that drives an entry point such as a route or plugin with `server.inject` (mirrors `src/`), and `tests/fixtures/` for shared helpers, fakes and fixtures. Name files `<name>.test.js`. Vitest globals; what to test comes from `aip-test-design`.
+
+**Names** say what the code does, so a failing test explains what broke: `describe('page context')` and `test('includes the signed-in user')`, never `describe('#context')` or `test('Should ...')`.
+
+**Restore what a test changes.** Use `vi.stubEnv('NAME', 'value')` with `afterEach(() => { vi.unstubAllEnvs() })`, never `process.env.X = ...`. For `config.set(...)`, save the original with `config.get` and restore it in `afterEach`.
 
 ## Patterns
 
-| Layer               | How                                                                                                                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Backend route       | Start the server once per file, `server.inject({ method, url, headers, payload })`, real in-memory MongoDB via `vitest-mongodb` (see any `src/routes/*.test.js`)                                             |
-| Backend service     | Call the service with a real collection; inject port fakes only for external systems                                                                                                                         |
-| Adapter             | `nock` the HTTP API; run the shared contract (`credential-issuer-contract.js`, `tenant-orchestrator-contract.js`) against it                                                                                 |
-| Frontend controller | `server.inject`; backend responses stubbed with `vitest-fetch-mock` (`fetchMock.mockResponseOnce`); sign-in via `vi.mock('#/server/common/helpers/oidc-client.js')` (see `routes/models/controller.test.js`) |
-| Component           | `template.test.js` with `test-helpers/component-helpers.js`                                                                                                                                                  |
+| Layer               | How                                                                                                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend route       | Start the server once per file, `server.inject({ method, url, headers, payload })`, real in-memory MongoDB via `vitest-mongodb` (see any `tests/integration/routes/*.test.js`)                                                    |
+| Backend service     | Call the service with a real collection; inject port fakes only for external systems                                                                                                                                              |
+| Adapter             | `nock` the HTTP API; run the shared contract (`credential-issuer-contract.js`, `tenant-orchestrator-contract.js`) against it                                                                                                      |
+| Frontend controller | `server.inject`; backend responses stubbed with `vitest-fetch-mock` (`fetchMock.mockResponseOnce`); sign-in via `vi.mock` of the repo's `oidc-client.js` helper (see `tests/integration/server/routes/models/controller.test.js`) |
+| Component           | `template.test.js` with `tests/fixtures/component-helpers.js`                                                                                                                                                                     |
 
 Stub at the network edge (`fetchMock`, `nock`), not inside the code under test. `vi.mock()` only for this repo's boundary modules such as the OIDC client.
 

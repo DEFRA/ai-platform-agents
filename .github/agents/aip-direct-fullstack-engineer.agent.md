@@ -49,7 +49,7 @@ Before reading or editing anything, say which repo or repos the task touches. De
 ## 3. Work
 
 1. Find the closest existing code and copy its shape before writing new code.
-2. Small, testable increments; tests alongside the code (colocated `<file>.test.js` in the Node repos), written first for behaviour changes.
+2. Small, testable increments; tests under `tests/unit` or `tests/integration` (`<file>.test.js`, mirroring `src/`) in the Node repos, written first for behaviour changes.
 3. After every change run that repo's checks (`npm run lint` and `npm test` in the Node repos, the offline checks in the platform repos) and fix everything before moving on.
 4. Before finishing, re-check the "Quality gates" and "How Copilot should respond" sections of that repo's `copilot-instructions.md`, and say what you ran.
 
