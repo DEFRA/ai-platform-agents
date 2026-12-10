@@ -14,15 +14,15 @@ Each repo's `.github/instructions/testing.instructions.md` gives its setup (help
 
 ## Patterns
 
-| Layer               | How                                                                                                                                                                                                                               |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend route       | Start the server once per file, `server.inject({ method, url, headers, payload })`, real in-memory MongoDB via `vitest-mongodb` (see any `tests/integration/routes/*.test.js`)                                                    |
-| Backend service     | Call the service with a real collection; inject port fakes only for external systems                                                                                                                                              |
-| Adapter             | `nock` the HTTP API; run the shared contract (`credential-issuer-contract.js`, `tenant-orchestrator-contract.js`) against it                                                                                                      |
-| Frontend controller | `server.inject`; backend responses stubbed with `vitest-fetch-mock` (`fetchMock.mockResponseOnce`); sign-in via `vi.mock` of the repo's `oidc-client.js` helper (see `tests/integration/server/routes/models/controller.test.js`) |
-| Component           | `template.test.js` with `tests/fixtures/component-helpers.js`                                                                                                                                                                     |
+| Layer               | How                                                                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend route       | Start the server once per file, `server.inject({ method, url, headers, payload })`, real in-memory MongoDB via `vitest-mongodb` (see any `tests/integration/routes/*.test.js`)                                                                                |
+| Backend service     | Call the service with a real collection; inject port fakes only for external systems                                                                                                                                                                          |
+| Adapter             | `nock` the HTTP API; run the shared contract (`credential-issuer-contract.js`, `tenant-orchestrator-contract.js`) against it                                                                                                                                  |
+| Frontend controller | `server.inject`; backend responses intercepted with `nock` (per AICE §2.4.1, never a `fetch` stub such as `vitest-fetch-mock`); sign-in via `vi.mock` of the repo's `oidc-client.js` helper (see `tests/integration/server/routes/models/controller.test.js`) |
+| Component           | `template.test.js` with `tests/fixtures/component-helpers.js`                                                                                                                                                                                                 |
 
-Stub at the network edge (`fetchMock`, `nock`), not inside the code under test. `vi.mock()` only for this repo's boundary modules such as the OIDC client.
+Intercept at the network edge with `nock`, not inside the code under test, and never stub `fetch` or the module that wraps it. `vi.mock()` only for this repo's boundary modules such as the OIDC client. A repo test still using a `fetch` stub is a divergence to migrate to `nock`.
 
 ## Minimum scenarios
 
