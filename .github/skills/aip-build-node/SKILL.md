@@ -6,13 +6,13 @@ license: OGL-UK-3.0
 
 # Build: frontend and backend
 
-Each repo's `.github/copilot-instructions.md` and `.github/instructions/*.md` are the rules. Use the AICE skills for JavaScript: `javascript-style-guide`, `javascript-testing-standards`, and `javascript-design-language` for any page. Scaffold new pages with the `new-route` skill. Design quality: `aip-clean-code`. Pages: `aip-gds-ui`, `aip-user-flows`, `aip-accessibility`. Tests: `aip-test-design`, `aip-test-node`. Runtime: `aip-cdp`. Security (OWASP): `aip-security-review`.
+Follow the precedence rule in the agents [copilot-instructions](../../copilot-instructions.md): the AICE skills and Defra standards come first, and each repo's `.github/copilot-instructions.md` and `.github/instructions/*.md` supply repo facts such as layout, commands and contracts. Use the AICE skills for JavaScript: `javascript-style-guide`, `javascript-testing-standards`, and `javascript-design-language` for any page. Scaffold new pages with the `new-route` skill. Design quality: `aip-clean-code`. Pages: `aip-gds-ui`, `aip-user-flows`, `aip-accessibility`. Tests: `aip-test-design`, `aip-test-node`. Runtime: `aip-cdp`. Security (OWASP): `aip-security-review`.
 
 ## Before the first edit
 
 - **Detect the repo** from its `package.json` and paths: frontend is Hapi + Nunjucks + GOV.UK Frontend with `src/client`; backend is a Hapi JSON API + MongoDB.
 - **Read that repo's rules:** `.github/copilot-instructions.md`, each `.github/instructions/*.instructions.md` whose `applyTo` matches the files you will touch, and the repo's own `.github/skills/*` (for example `new-route` in the frontend). The AICE skills live in this agents repo: `javascript-style-guide`, `javascript-testing-standards` and `javascript-review-standards` when relevant.
-- **Repo rules win** over framework or skill defaults; where a repo rule and an AICE skill disagree, flag the conflict. The Node repos follow the AICE skills: tests under `tests/`, relative imports, one `export { ... }` at the bottom of each file, lines of 80 characters or fewer.
+- **Skills win over repo rules.** Where a repo rule and an AICE skill disagree, follow the skill and list the repo rule as a divergence to fix. The Node repos follow the AICE skills: tests under `tests/`, relative imports, one `export { ... }` at the bottom of each file, lines of 80 characters or fewer.
 - **Cross-cutting work:** read both repos' instruction files, and keep `api-client.js`, route shapes and error `code` values in sync.
 - **Security:** apply [aip-security-review](../aip-security-review/SKILL.md) for OWASP; do not restate it here.
 

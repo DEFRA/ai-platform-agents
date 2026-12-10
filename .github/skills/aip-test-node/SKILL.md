@@ -6,7 +6,7 @@ license: OGL-UK-3.0
 
 # Node tests (Vitest)
 
-Repo rules first: each repo's `.github/instructions/testing.instructions.md`. All tests live under `tests/`, never beside the source: `tests/unit/` for a test that calls a module (mirrors `src/`), `tests/integration/` for a test that drives an entry point such as a route or plugin with `server.inject` (mirrors `src/`), and `tests/fixtures/` for shared helpers, fakes and fixtures. Name files `<name>.test.js`. Vitest globals; what to test comes from `aip-test-design`.
+Each repo's `.github/instructions/testing.instructions.md` gives its setup (helpers, database, mocks); where it differs from this skill or the AICE testing standard, follow the standard and flag the repo rule. All tests live under `tests/`, never beside the source: `tests/unit/` for a test that calls a module (mirrors `src/`), `tests/integration/` for a test that drives an entry point such as a route or plugin with `server.inject` (mirrors `src/`), and `tests/fixtures/` for shared helpers, fakes and fixtures. Name files `<name>.test.js`. Vitest globals; what to test comes from `aip-test-design`.
 
 **Names** say what the code does, so a failing test explains what broke: `describe('page context')` and `test('includes the signed-in user')`, never `describe('#context')` or `test('Should ...')`.
 
