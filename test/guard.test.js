@@ -298,7 +298,7 @@ test('scopes the Developer to app repos and the Platform Engineer to platform re
 })
 
 test('lets the Developer edit the gitops worker and the Platform Engineer edit tenants and deployments callers', () => {
-  const worker = '/r/ai-platform-gitops-worker/src/reconcile.js'
+  const worker = '/r/ai-platform-worker/src/reconcile.js'
   const tenantsCaller = '/r/ai-platform-tenants/.github/workflows/apply.yml'
   const deploymentsCaller =
     'C:\\repos\\ai-platform-deployments\\.github\\workflows\\apply.yml'

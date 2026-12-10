@@ -7,6 +7,7 @@ The AI Platform delivery framework: Copilot agents, skills, prompts and guard ho
 - **Fast, in the right direction.** Smallest change that meets the user need; decide quickly on evidence; ask only questions that change the outcome; short outputs.
 - **Evidence or it did not happen.** Every done, pass or "best practice" claim cites a command result, `path:line`, test or dated source ([aip-evidence](skills/aip-evidence/SKILL.md)).
 - **Defra standards are the source of truth** ([aip-defra-standards](skills/aip-defra-standards/SKILL.md)); flag any repo rule that disagrees.
+- **Precedence: Defra standards, then the AICE skills, then the `aip-*` skills, then a repo's own instructions.** A repo's instructions supply repo facts (layout, commands, routes, schemas); they never override a standard or an AICE skill. On a conflict follow the higher source, say so, and list the repo rule as a divergence to fix; never silently pick one, and never record a local exception without a decision.
 
 ## Authoring rules
 

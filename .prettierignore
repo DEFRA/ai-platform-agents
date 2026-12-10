@@ -2,3 +2,7 @@ node_modules
 coverage
 package-lock.json
 .copilot-tracking
+.github/skills/javascript-design-language
+.github/skills/javascript-review-standards
+.github/skills/javascript-style-guide
+.github/skills/javascript-testing-standards
