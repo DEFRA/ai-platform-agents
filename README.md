@@ -20,17 +20,28 @@ Copilot agents, skills, prompts and guard hooks that run AI Platform delivery ac
 
 Pick **AIP Orchestrator** or type `/aip-start` with a requirement or a link to a plan item, design page, spec or Plan-mode plan. Approve the plan (G1), shipping (G2) and any deploy (G3).
 
-| Prompt             | Does                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `/aip-start`       | New run through the Orchestrator                                                          |
-| `/aip-resume`      | Continue a run in a fresh chat from its run folder (`state.md`, live PR state)            |
-| `/aip-status`      | Where a run stands now: PR states, waits, parked requests; changes nothing but `state.md` |
-| `/aip-refine-plan` | Turn a Copilot Plan-mode plan into an AIP brief and plan                                  |
-| `/aip-review`      | Independent review of current changes, outside a run                                      |
-| `/hve-create`      | Create an HVE board item from a design PR or an idea                                      |
-| `/hve-move`        | Move an HVE board item to another column                                                  |
+| Prompt             | Does                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `/aip-start`       | New run through the Orchestrator                                                           |
+| `/aip-resume`      | Continue a run in a fresh chat from its run folder (`state.md`, live PR state)             |
+| `/aip-status`      | Where a run stands now: PR states, waits, parked requests; changes nothing but `state.md`  |
+| `/aip-refine-plan` | Turn a Copilot Plan-mode plan into an AIP brief and plan                                   |
+| `/aip-review`      | Independent review of current changes, outside a run                                       |
+| `/aip-intent`      | Turn a transcript into a reviewed intent draft, with manual or confirmed opportunity entry |
+| `/hve-create`      | Create an HVE board item from a design PR or an idea                                       |
+| `/hve-move`        | Move an HVE board item to another column                                                   |
+
+Use `/aip-design-change` to update the HLD and detailed design with evidence and a focused diff.
 
 The two `/hve-` prompts run the [AI Platform HVE Board](https://github.com/orgs/DEFRA/projects/23) by the guide in `ai-platform-discovery-docs` `docs/hve-board.md`, for example `/hve-create https://github.com/DEFRA/ai-platform-discovery-docs/pull/64 ready` or `/hve-move #42 in progress`. They need `gh` signed in with the `project` scope (`gh auth refresh -s project`).
+
+**Capture intent from a transcript**
+
+Use `/aip-intent` with pasted text or a text attachment. It returns a sanitised, evidence-based user need, current situation, design handover, proposed success signals and a readiness recommendation. After you review and confirm the draft, it writes a dated Markdown outcome to `ai-platform-discovery-docs/opportunities/`; it never changes `opportunities/raw/`. Creating a GitHub issue or adding it to Project 23 is separate and optional. Follow the [usage and best-practice guide](docs/aip-intent.md). Recording an opportunity does not approve design or build.
+
+The [portable skill](.github/skills/aip-intent/SKILL.md) and its [intent template](.github/skills/aip-intent/intent.md) can also be copied together into another assistant. For automated file creation, open the sibling `ai-platform-discovery-docs` checkout and confirm the proposed file before writing. Without that checkout, the assistant provides the draft and suggested path.
+
+This workflow does not require HVE installation. Never save or publish the raw transcript or identifying or sensitive information.
 
 | Agent                         | Does                                                                        | Model, effort      | Edits                        |
 | ----------------------------- | --------------------------------------------------------------------------- | ------------------ | ---------------------------- |
