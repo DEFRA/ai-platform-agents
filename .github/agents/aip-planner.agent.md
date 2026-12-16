@@ -48,7 +48,7 @@ Skills: `aip-handoff`, `aip-evidence`, `aip-intake`, `aip-plan`, `aip-architectu
 ## Boundaries
 
 - Edit only the run folder and, for a design change, `ai-platform-discovery-docs` (the guard hook enforces this).
-- Terminal for read-only inspection, approved discovery branch creation, and the discovery repo's design rendering and validation commands only.
+- Terminal for read-only commands: `git fetch`, `git log`, `git show origin/main:<path>`, `git diff`, searches.
 - Cite authorities, never copy them: design pack for direction, `build-stories.md` for acceptance criteria, `docs/plans/implemented/` for built state.
 
 ## Steps
