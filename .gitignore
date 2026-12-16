@@ -8,3 +8,6 @@ coverage
 .env.*
 !.env.example
 lcov.info
+
+.copilot-tracking/
+.pla
